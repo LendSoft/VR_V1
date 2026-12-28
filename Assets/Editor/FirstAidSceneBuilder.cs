@@ -13,7 +13,7 @@ using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
 public static class FirstAidSceneBuilder
 {
-    const string IntroPath="Assets/Scenes/Intro.unity", HubPath="Assets/Scenes/Hub.unity", PackPath="Assets/Scenes/PackAssembly.unity";
+    const string HubPath="Assets/Scenes/Hub.unity", PackPath="Assets/Scenes/PackAssembly.unity";
     static Material warm,teal,blue,red,graphite,green,lampGlow; static TMP_FontAsset font; static GameObject vignettePrefab;
 
     [MenuItem("Tools/First Aid/Build Scenes")]
@@ -28,18 +28,16 @@ public static class FirstAidSceneBuilder
         lampGlow=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/LightPanelGlow.mat");
         font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
         vignettePrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Samples/XR Interaction Toolkit/3.7.0/Starter Assets/TunnelingVignette/TunnelingVignette.prefab");
-        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(IntroPath)==null){if(!AssetDatabase.CopyAsset(HubPath,IntroPath)){Debug.LogError("Не удалось создать Intro из Hub.");return;}AssetDatabase.Refresh();}
-        var intro=SceneManager.GetSceneByPath(IntroPath); if(!intro.IsValid())intro=EditorSceneManager.OpenScene(IntroPath,OpenSceneMode.Additive);
         var hub=SceneManager.GetSceneByPath(HubPath); if(!hub.IsValid())hub=EditorSceneManager.OpenScene(HubPath,OpenSceneMode.Additive);
         var pack=SceneManager.GetSceneByPath(PackPath); if(!pack.IsValid())pack=EditorSceneManager.OpenScene(PackPath,OpenSceneMode.Additive);
-        BuildIntro(intro); BuildHub(hub); BuildPack(pack); EditorSceneManager.SetActiveScene(intro);
-        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(IntroPath,true),new EditorBuildSettingsScene(HubPath,true),new EditorBuildSettingsScene(PackPath,true)};
-        EditorSceneManager.SaveScene(intro); EditorSceneManager.SaveScene(hub); EditorSceneManager.SaveScene(pack);
+        BuildHub(hub); BuildPack(pack); EditorSceneManager.SetActiveScene(hub);
+        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(HubPath,true),new EditorBuildSettingsScene(PackPath,true)};
+        EditorSceneManager.SaveScene(hub); EditorSceneManager.SaveScene(pack);
         // Keep only the start scene loaded in the Editor. Each scene contains its own XR rig;
         // additive authoring scenes create duplicate interactors and exhaust XRI's registry.
-        EditorSceneManager.CloseScene(pack,true); EditorSceneManager.CloseScene(hub,true); EditorSceneManager.SetActiveScene(intro);
+        EditorSceneManager.CloseScene(pack,true); EditorSceneManager.SetActiveScene(hub);
         PlayerSettings.SetStaticBatchingForPlatform(BuildTarget.StandaloneWindows64,true);
-        Debug.Log("VR аптечка: три сцены собраны и сохранены; в редакторе открыта только Intro.");
+        Debug.Log("VR аптечка: сцены Hub и PackAssembly собраны; в редакторе открыта только Hub.");
     }
     static void ClearGenerated(Scene scene)
     {
@@ -163,31 +161,6 @@ public static class FirstAidSceneBuilder
         var l=go.AddComponent<Light>();l.type=LightType.Directional;l.color=color;l.intensity=intensity;l.shadows=LightShadows.Soft;
     }
 
-    static void BuildIntro(Scene scene)
-    {
-        EditorSceneManager.SetActiveScene(scene); ClearGenerated(scene);
-        RoomShell("FA_Intro");
-        AddMedicalDecor("FA_Intro",true);
-        AddDirectional("FA_Intro_DirectionalLight",new Color(.84f,.92f,1f),.75f);
-        AddFixture("FA_Intro_CeilingFixtureA",new Vector3(-2,0,1.7f),1.25f,7);
-        AddFixture("FA_Intro_CeilingFixtureB",new Vector3(2,0,1.7f),1.25f,7);
-        RoomBox("FA_Intro_DisplayTable",new Vector3(0,.74f,3.30f),new Vector3(3.35f,.12f,1.35f),teal);
-        for(int i=0;i<4;i++){float x=(i%2==0?-1.35f:1.35f),z=i<2?2.85f:3.75f;RoomBox("FA_Intro_DisplayLeg"+i,new Vector3(x,.37f,z),new Vector3(.14f,.74f,.14f),graphite);}
-        New("FA_Intro_Progress",scene).AddComponent<ProgressManager>();
-        var manager=New("FA_Intro_State",scene);var actions=manager.AddComponent<SceneUIController>();manager.AddComponent<AudioFeedback>();
-        CreateMedicalItem("bandage","БИНТ",new Vector3(-.98f,.90f,3.30f));
-        CreateMedicalItem("gauze","МАРЛЯ",new Vector3(-.34f,.90f,3.30f));
-        CreateMedicalItem("gloves","ПЕРЧАТКИ",new Vector3(.34f,.90f,3.30f));
-        CreateMedicalItem("thermometer","ТЕРМОМЕТР",new Vector3(.98f,.90f,3.30f));
-        var cv=Canvas3D("FA_Intro_Board",new Vector3(0,1.66f,1.82f),Quaternion.identity,.00135f);
-        Panel(cv,Vector2.zero,new Vector2(980,650),new Color(.035f,.12f,.15f,.96f));
-        Label(cv,"ТРЕНАЖЁР АПТЕЧКИ",new Vector2(0,245),new Vector2(900,80),48,Color.white,FontStyles.Bold);
-        Label(cv,"Учебная комплектация аптечки первой помощи",new Vector2(0,180),new Vector2(880,52),27,new Color(.67f,.9f,.92f));
-        Label(cv,"Осмотрите медицинские предметы в комнате. В следующей комнате откройте крышку аптечки, возьмите бинт, марлю, перчатки и термометр и разложите их по подходящим подписанным ячейкам.",new Vector2(0,65),new Vector2(850,170),24,Color.white);
-        ButtonUI(cv,"ВОЙТИ В КАБИНЕТ",new Vector2(0,-242),new Vector2(440,68),()=>actions.ReturnToMenu());
-        AddVignette(scene);
-    }
-
     static void BuildHub(Scene scene)
     {
         EditorSceneManager.SetActiveScene(scene); ClearGenerated(scene);
@@ -202,7 +175,7 @@ public static class FirstAidSceneBuilder
         Panel(cv,Vector2.zero,new Vector2(900,600),new Color(.035f,.12f,.15f,.94f));
         Label(cv,"ВИРТУАЛЬНАЯ АПТЕЧКА",new Vector2(0,205),new Vector2(820,95),52,Color.white,FontStyles.Bold);
         Label(cv,"Тренажёр комплектации аптечки первой помощи",new Vector2(0,130),new Vector2(820,58),27,new Color(.67f,.9f,.92f));
-        Label(cv,"Возьмите 4 предмета и разложите их по подходящим местам.\nПрогресс сохранится при возврате в меню.",new Vector2(0,52),new Vector2(800,86),24,Color.white);
+        Label(cv,"Возьмите 4 предмета и аккуратно разместите их в аптечке.\nПрогресс сохранится при возврате в меню.",new Vector2(0,52),new Vector2(800,86),24,Color.white);
         Label(cv,"Инструктор: откройте крышку и аккуратно соберите комплект.",new Vector2(0,-12),new Vector2(800,42),18,new Color(.72f,.9f,.9f));
         ButtonUI(cv,"НАЧАТЬ ТРЕНИРОВКУ",new Vector2(0,-75),new Vector2(430,72),()=>actions.StartTraining());
         ButtonUI(cv,"СБРОСИТЬ ПРОГРЕСС",new Vector2(0,-164),new Vector2(430,62),()=>actions.ResetProgress());
@@ -254,7 +227,7 @@ public static class FirstAidSceneBuilder
         var hinge=lid.AddComponent<HingeJoint>();hinge.connectedBody=baseBody;hinge.axis=Vector3.right;
         Vector3 hingePoint=new Vector3(0,.93f,3.29f);hinge.anchor=lid.transform.InverseTransformPoint(hingePoint);hinge.connectedAnchor=baseObject.transform.InverseTransformPoint(hingePoint);
         hinge.useLimits=true;var limits=hinge.limits;limits.min=0;limits.max=112;hinge.limits=limits;
-        var grab=lid.AddComponent<XRGrabInteractable>();grab.throwOnDetach=false;
+        lid.AddComponent<XRSimpleInteractable>();var toggle=lid.AddComponent<CaseLidToggle>();toggle.hinge=hinge;
         DecoBox(lid.transform,"MedicalBadge",new Vector3(0,.064f,-.02f),new Vector3(.40f,.018f,.30f),warm);
         DecoBox(lid.transform,"CrossVertical",new Vector3(0,.077f,-.02f),new Vector3(.075f,.018f,.23f),red);
         DecoBox(lid.transform,"CrossHorizontal",new Vector3(0,.078f,-.02f),new Vector3(.25f,.018f,.075f),red);
@@ -373,12 +346,12 @@ public static class FirstAidSceneBuilder
         var hud=Canvas3D("FA_Pack_HUD",new Vector3(1.72f,1.58f,2.50f),Quaternion.identity,.0012f);
         Panel(hud,Vector2.zero,new Vector2(520,510),new Color(.035f,.12f,.15f,.94f));
         var checklist=Label(hud,"",new Vector2(0,75),new Vector2(480,365),31,Color.white);
-        Label(hud,"Перетащите предмет в ячейку с такой же подписью.",new Vector2(0,-190),new Vector2(460,80),19,new Color(.7f,.9f,.9f));
+        Label(hud,"Поместите каждый предмет в подходящее отделение аптечки.",new Vector2(0,-190),new Vector2(460,80),19,new Color(.7f,.9f,.9f));
         var finish=ButtonUI(hud,"ГОТОВО — В МЕНЮ",new Vector2(0,-248),new Vector2(380,58),()=>{var m=Object.FindAnyObjectByType<SceneUIController>();if(m)m.ReturnToMenu();});finish.gameObject.SetActive(false);
         var pc=New("FA_Pack_Controller",SceneManager.GetActiveScene()).AddComponent<PackingController>();pc.checklist=checklist;pc.finishButton=finish.gameObject;
         var instructions=Canvas3D("FA_Pack_Instructions",new Vector3(-1.76f,1.54f,2.48f),Quaternion.identity,.00103f);
         Panel(instructions,Vector2.zero,new Vector2(440,450),new Color(.035f,.12f,.15f,.92f));
-        Label(instructions,"ИНСТРУКТОР\n\n1. Захватите аптечку за ручку и откройте крышку.\n\n2. Возьмите бинт, пакет марли, перчатки и термометр.\n\n3. Поместите предметы в подписанные ячейки.\n\n",Vector2.zero,new Vector2(405,430),20,Color.white);
+        Label(instructions,"ИНСТРУКТОР\n\n1. Нажмите на крышку, чтобы открыть или закрыть аптечку.\n\n2. Возьмите бинт, пакет марли, перчатки и термометр.\n\n3. Поместите предметы в отделения аптечки.\n\n",Vector2.zero,new Vector2(405,430),20,Color.white);
     }
 
     static void AddVignette(Scene scene)
