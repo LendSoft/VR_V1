@@ -13,7 +13,7 @@ using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
 public static class FirstAidSceneBuilder
 {
-    const string HubPath="Assets/Scenes/Hub.unity", PackPath="Assets/Scenes/PackAssembly.unity";
+    const string HubPath="Assets/Scenes/Hub.unity", PackPath="Assets/Scenes/PackAssembly.unity", SettingsPath="Assets/Scenes/Settings.unity";
     static Material warm,teal,blue,red,graphite,green,lampGlow; static TMP_FontAsset font; static GameObject vignettePrefab;
 
     [MenuItem("Tools/First Aid/Build Scenes")]
@@ -31,7 +31,7 @@ public static class FirstAidSceneBuilder
         var hub=SceneManager.GetSceneByPath(HubPath); if(!hub.IsValid())hub=EditorSceneManager.OpenScene(HubPath,OpenSceneMode.Additive);
         var pack=SceneManager.GetSceneByPath(PackPath); if(!pack.IsValid())pack=EditorSceneManager.OpenScene(PackPath,OpenSceneMode.Additive);
         BuildHub(hub); BuildPack(pack); EditorSceneManager.SetActiveScene(hub);
-        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(HubPath,true),new EditorBuildSettingsScene(PackPath,true)};
+        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(HubPath,true),new EditorBuildSettingsScene(PackPath,true),new EditorBuildSettingsScene(SettingsPath,true)};
         EditorSceneManager.SaveScene(hub); EditorSceneManager.SaveScene(pack);
         // Keep only the start scene loaded in the Editor. Each scene contains its own XR rig;
         // additive authoring scenes create duplicate interactors and exhaust XRI's registry.
@@ -87,15 +87,14 @@ public static class FirstAidSceneBuilder
         LabelWorld(door.transform,"МЕДИЦИНА",new Vector3(.021f,-.31f,0),Quaternion.Euler(0,90,0),.00055f,15,graphite.color);
 
         // A first-aid instruction board and a red cross sign on the front wall.
-        var poster=RoomBox(prefix+"_FirstAidPoster",new Vector3(2.65f,1.92f,5.34f),new Vector3(1.45f,1.05f,.07f),warm);
+        var poster=RoomBox(prefix+"_FirstAidPoster",new Vector3(.018f,1.819f,5.365f),new Vector3(1.45f,1.05f,.07f),warm);
         
-        RoomBox(prefix+"_PosterLineA",new Vector3(2.65f,2.10f,5.285f),new Vector3(.92f,.025f,.025f),blue);
-        RoomBox(prefix+"_PosterLineB",new Vector3(2.65f,1.98f,5.285f),new Vector3(1.08f,.025f,.025f),blue);
-        RoomBox(prefix+"_PosterLineC",new Vector3(2.65f,1.86f,5.285f),new Vector3(.82f,.025f,.025f),blue);
-        RoomBox(prefix+"_PosterLineD",new Vector3(2.65f,1.74f,5.285f),new Vector3(.98f,.025f,.025f),blue);
-        RoomBox(prefix+"_WallCrossV",new Vector3(1.48f,2.15f,5.285f),new Vector3(.10f,.40f,.035f),red);
-        RoomBox(prefix+"_WallCrossH",new Vector3(1.48f,2.15f,5.285f),new Vector3(.34f,.10f,.035f),red);
-        LabelWorld(poster.transform,"ПЕРВАЯ ПОМОЩЬ",new Vector3(0,.36f,-.045f),Quaternion.Euler(0,180,0),.0007f,17,graphite.color);
+        RoomBox(prefix+"_PosterLineA",new Vector3(.018f,1.999f,5.31f),new Vector3(.92f,.025f,.025f),blue);
+        RoomBox(prefix+"_PosterLineB",new Vector3(.018f,1.879f,5.31f),new Vector3(1.08f,.025f,.025f),blue);
+        RoomBox(prefix+"_PosterLineC",new Vector3(.018f,1.759f,5.31f),new Vector3(.82f,.025f,.025f),blue);
+        RoomBox(prefix+"_PosterLineD",new Vector3(.018f,1.639f,5.31f),new Vector3(.98f,.025f,.025f),blue);
+        RoomBox(prefix+"_WallCrossV",new Vector3(.018f,2.179f,5.31f),new Vector3(.10f,.30f,.035f),red);
+        RoomBox(prefix+"_WallCrossH",new Vector3(.018f,2.179f,5.31f),new Vector3(.34f,.10f,.035f),red);
 
         if(addTrolley)
         {
@@ -177,9 +176,10 @@ public static class FirstAidSceneBuilder
         Label(cv,"Тренажёр комплектации аптечки первой помощи",new Vector2(0,130),new Vector2(820,58),27,new Color(.67f,.9f,.92f));
         Label(cv,"Возьмите 4 предмета и аккуратно разместите их в аптечке.\nПрогресс сохранится при возврате в меню.",new Vector2(0,52),new Vector2(800,86),24,Color.white);
         Label(cv,"Инструктор: откройте крышку и аккуратно соберите комплект.",new Vector2(0,-12),new Vector2(800,42),18,new Color(.72f,.9f,.9f));
-        ButtonUI(cv,"НАЧАТЬ ТРЕНИРОВКУ",new Vector2(0,-75),new Vector2(430,72),()=>actions.StartTraining());
-        ButtonUI(cv,"СБРОСИТЬ ПРОГРЕСС",new Vector2(0,-164),new Vector2(430,62),()=>actions.ResetProgress());
-        ButtonUI(cv,"ВЫЙТИ ИЗ ИГРЫ",new Vector2(0,-242),new Vector2(430,62),()=>actions.QuitGame());
+        ButtonUI(cv,"НАЧАТЬ ТРЕНИРОВКУ",new Vector2(0,-72),new Vector2(430,56),()=>actions.StartTraining());
+        ButtonUI(cv,"СБРОСИТЬ ПРОГРЕСС",new Vector2(0,-138),new Vector2(430,56),()=>actions.ResetProgress());
+        ButtonUI(cv,"ВЫЙТИ ИЗ ИГРЫ",new Vector2(0,-270),new Vector2(430,56),()=>actions.QuitGame());
+        ButtonUI(cv,"НАСТРОЙКИ",new Vector2(0,-204),new Vector2(430,56),()=>actions.OpenSettings());
         AddVignette(scene);
     }
     static void BuildPack(Scene scene)

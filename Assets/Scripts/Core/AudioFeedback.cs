@@ -4,15 +4,21 @@ using UnityEngine;
 public class AudioFeedback : MonoBehaviour
 {
     AudioSource music, spatial;
+    public bool playAmbient = true;
+
     void Awake()
     {
-        music = gameObject.AddComponent<AudioSource>();
-        music.loop = true; music.spatialBlend = 0f; music.volume = 0.12f;
-        music.clip = MakeAmbient(); music.Play();
+        if (playAmbient)
+        {
+            music = gameObject.AddComponent<AudioSource>();
+            music.loop = true; music.spatialBlend = 0f; music.volume = 0.12f;
+            music.clip = MakeAmbient(); music.Play();
+        }
         spatial = gameObject.AddComponent<AudioSource>();
         spatial.spatialBlend = 1f; spatial.minDistance = 1f; spatial.maxDistance = 8f;
         spatial.rolloffMode = AudioRolloffMode.Logarithmic;
     }
+
     AudioClip MakeAmbient()
     {
         const int rate = 22050, seconds = 8;
@@ -27,17 +33,20 @@ public class AudioFeedback : MonoBehaviour
         var clip = AudioClip.Create("Clinic ambient pad", data.Length, 1, rate, false);
         clip.SetData(data, 0); return clip;
     }
+
     public void PlaySuccess()
     {
         if (spatial == null) return;
         spatial.transform.position = transform.position;
         spatial.PlayOneShot(Tone(620f, 0.22f, "Soft success tone"), 0.55f);
     }
+
     public void PlayClick()
     {
         if (spatial == null) return;
         spatial.PlayOneShot(Tone(440f, 0.07f, "UI click"), 0.25f);
     }
+
     static AudioClip Tone(float hz, float duration, string name)
     {
         int rate = 22050, count = Mathf.RoundToInt(rate * duration);

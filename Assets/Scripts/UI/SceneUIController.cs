@@ -11,6 +11,7 @@ public class SceneUIController : MonoBehaviour
         {
             if (!button.gameObject.scene.IsValid()) continue;
             if (button.name == "НАЧАТЬ ТРЕНИРОВКУ") Bind(button, StartTraining);
+            else if (button.name == "НАСТРОЙКИ") Bind(button, OpenSettings);
             else if (button.name == "ВОЙТИ В КАБИНЕТ") Bind(button, ReturnToMenu);
             else if (button.name == "СБРОСИТЬ ПРОГРЕСС") Bind(button, ResetProgress);
             else if (button.name == "ГОТОВО — В МЕНЮ") Bind(button, ReturnToMenu);
@@ -38,10 +39,17 @@ public class SceneUIController : MonoBehaviour
         if (ProgressManager.Instance != null) ProgressManager.Instance.StartTraining();
     }
 
+    public void OpenSettings()
+    {
+        ClickSound();
+        SceneManager.LoadScene("Settings");
+    }
+
     public void ReturnToMenu()
     {
         ClickSound();
         if (ProgressManager.Instance != null) ProgressManager.Instance.ReturnToMenu();
+        else SceneManager.LoadScene("Hub");
     }
 
     public void ResetProgress()
